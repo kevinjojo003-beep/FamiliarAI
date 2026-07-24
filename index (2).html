@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Familiar — The memory of why</title>
+<meta name="description" content="Familiar reconstructs the decisions your team made from GitHub and Slack — what was chosen, what was rejected, and why — and answers with citations.">
+<meta property="og:title" content="Familiar — The memory of why">
+<meta property="og:description" content="Decision memory for founders and their teams.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F1319;
+  --paper:#0B0D10;
+  --paper-2:#111419;
+  --line:#1E232C;
+  --line-2:#2C333F;
+  --text:#ECEFF3;
+  --dim:#98A1AE;
+  --faint:#666E7B;
+  --accent:#5FD0C8;
+  --accent-deep:#2A9D94;
+  --gold:#C8A74E;
+  --gold-lt:#E0C476;
+  --gold-dk:#A6862F;
+  --gold-glow:rgba(200,167,78,.28);
+  --amber:#C8A74E;
+  --red:#D9736B;
+  --maxw:1000px;
+  --serif:'Newsreader',Georgia,serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:#06231F}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(11,13,16,.72);backdrop-filter:blur(16px);
+  border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+nav.scrolled{border-bottom-color:var(--line);background:rgba(11,13,16,.92)}
+.nav-in{max-width:var(--maxw);margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;letter-spacing:-.01em}
+.logo-mark{width:26px;height:26px;border-radius:7px;
+  background:linear-gradient(135deg,var(--gold-lt),var(--gold-dk));
+  display:grid;place-items:center;font-weight:600;font-size:14px;color:#241B04;font-family:var(--serif)}
+.nav-cta{font-size:13.5px;font-weight:500;padding:8px 16px;border-radius:8px;
+  border:1px solid rgba(200,167,78,.4);color:var(--gold-lt);transition:.2s}
+.nav-cta:hover{border-color:var(--gold);background:rgba(200,167,78,.08)}
+
+/* ---------- type ---------- */
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;line-height:1.12}
+h1{font-size:clamp(38px,6.2vw,62px)}
+h2{font-size:clamp(28px,4vw,40px)}
+.lead{font-size:clamp(16.5px,1.9vw,18.5px);color:var(--dim);line-height:1.62;max-width:56ch}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);
+  font-size:15px;font-weight:500;padding:13px 24px;border-radius:9px;
+  cursor:pointer;border:1px solid transparent;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+  color:#241B04;font-weight:600;box-shadow:0 2px 14px var(--gold-glow)}
+.btn-primary:hover{background:linear-gradient(135deg,#EDD48C,var(--gold-lt));
+  transform:translateY(-1px);box-shadow:0 6px 22px var(--gold-glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{border-color:var(--line-2);color:var(--dim)}
+.btn-ghost:hover{color:var(--text);border-color:var(--faint)}
+
+/* ---------- hero ---------- */
+.hero{padding:150px 0 96px;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;
+  border-radius:100px;border:1px solid var(--line-2);font-size:12.5px;
+  color:var(--dim);margin-bottom:28px;font-family:var(--mono)}
+.hero-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 8px var(--gold-glow)}
+h1 .em{font-style:italic;color:var(--gold-lt)}
+.hero p.lead{margin:24px 0 34px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-meta{margin-top:26px;font-size:13.5px;color:var(--faint);font-family:var(--mono)}
+
+/* ---------- sections ---------- */
+section{padding:90px 0}
+.rule{border-top:1px solid var(--line)}
+.head{max-width:640px;margin-bottom:48px}
+.head h2{margin-bottom:14px}
+
+/* ---------- problem chain ---------- */
+.chain{display:grid;gap:0;max-width:560px}
+.link{display:flex;gap:18px;align-items:flex-start;padding:16px 0;
+  opacity:0;transform:translateY(10px);transition:.5s}
+.link.in{opacity:1;transform:none}
+.link-n{font-family:var(--mono);font-size:12px;color:var(--faint);
+  width:26px;flex-shrink:0;padding-top:3px}
+.link-b{font-weight:500;font-size:16px;margin-bottom:2px}
+.link-d{font-size:14px;color:var(--faint)}
+.link.gone .link-b{color:var(--red)}
+.link.gone .link-n{color:var(--red)}
+.chain-stem{width:1px;height:14px;background:var(--line);margin-left:12px}
+.chain-q{margin-top:38px;padding-top:28px;border-top:1px solid var(--line);
+  font-family:var(--serif);font-size:clamp(20px,3vw,26px);line-height:1.3;
+  opacity:0;transform:translateY(10px);transition:.6s;max-width:560px}
+.chain-q.in{opacity:1;transform:none}
+.chain-q i{color:var(--dim)}
+.stat{margin-top:34px;padding:22px 26px;border-radius:12px;
+  border:1px solid rgba(95,208,200,.28);
+  background:linear-gradient(180deg,rgba(95,208,200,.06),transparent);max-width:780px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+@media(max-width:700px){.stat-row{grid-template-columns:1fr;gap:20px}}
+.stat-item .big{font-family:var(--serif);font-size:clamp(30px,4.4vw,40px);color:var(--accent);
+  line-height:1;font-weight:500;display:block;margin-bottom:7px}
+.stat-item .claim{font-size:14.5px;color:var(--text);line-height:1.45;display:block}
+.stat .src{display:block;font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* ---------- demo ---------- */
+.demo{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper-2)}
+.demo-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;
+  border-bottom:1px solid var(--line)}
+.demo-dot{width:9px;height:9px;border-radius:50%;background:var(--line-2)}
+.demo-name{margin-left:8px;font-size:12px;color:var(--faint);font-family:var(--mono)}
+.demo-body{padding:24px}
+.demo-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.demo-qs{display:grid;gap:8px;margin-bottom:20px}
+.demo-q{text-align:left;padding:13px 16px;border-radius:9px;background:transparent;
+  border:1px solid var(--line);color:var(--dim);font-size:14.5px;cursor:pointer;
+  font-family:var(--sans);transition:.18s;line-height:1.4}
+.demo-q:hover{border-color:var(--line-2);color:var(--text)}
+.demo-q.active{border-color:var(--accent-deep);color:var(--text);background:rgba(95,208,200,.05)}
+.demo-out{min-height:170px}
+.thinking{display:flex;align-items:center;gap:9px;color:var(--faint);font-size:13.5px;padding:14px 0;font-family:var(--mono)}
+.sp{width:12px;height:12px;border:1.5px solid var(--line-2);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.answer{padding:18px;border-radius:11px;border:1px solid var(--line);
+  background:var(--paper);margin-bottom:16px;opacity:0;transform:translateY(6px);transition:.4s}
+.answer.in{opacity:1;transform:none}
+.answer p{font-size:15px;line-height:1.65;color:var(--text)}
+.answer .rejected{color:var(--amber)}
+.src-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+.srcs{display:flex;flex-wrap:wrap;gap:7px}
+.src{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:7px;
+  border:1px solid var(--line);font-size:12px;color:var(--dim);font-family:var(--mono);
+  opacity:0;transform:translateY(4px);transition:.3s}
+.src.in{opacity:1;transform:none}
+.src .sd{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.demo-foot{font-size:13px;color:var(--faint);margin-top:18px;text-align:center}
+
+/* ---------- two-col value ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+@media(max-width:760px){.cols{grid-template-columns:1fr;gap:32px}}
+.col h3{font-size:20px;margin-bottom:10px}
+.col p{font-size:15px;color:var(--dim);line-height:1.65}
+.col+.col{padding-left:44px;border-left:1px solid var(--line)}
+@media(max-width:760px){.col+.col{padding-left:0;border-left:none;
+  padding-top:32px;border-top:1px solid var(--line)}}
+
+/* ---------- differentiator list ---------- */
+.diff{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.diff-row{display:grid;grid-template-columns:1fr 1.4fr;gap:0;background:var(--paper)}
+@media(max-width:680px){.diff-row{grid-template-columns:1fr}}
+.diff-k{padding:20px 22px;font-weight:500;font-size:15px;border-right:1px solid var(--line)}
+@media(max-width:680px){.diff-k{border-right:none;padding-bottom:6px}}
+.diff-v{padding:20px 22px;font-size:14.5px;color:var(--dim);line-height:1.6}
+@media(max-width:680px){.diff-v{padding-top:0}}
+
+/* ---------- digest ---------- */
+.dtabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.dtab{font-size:13.5px;padding:8px 15px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--dim);cursor:pointer;font-family:var(--sans);transition:.16s}
+.dtab:hover{border-color:var(--line-2);color:var(--text)}
+.dtab.on{border-color:var(--accent-deep);color:var(--accent);background:rgba(95,208,200,.07)}
+.dcard{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);overflow:hidden}
+.dtop{padding:18px 22px;border-bottom:1px solid var(--line)}
+.dtop h3{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:3px}
+.dtop p{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.dins{padding:8px 22px 20px}
+.ins{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line)}
+.ins:last-child{border:none}
+.ins .mk{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;flex-shrink:0;margin-top:2px}
+.mk.loop{background:rgba(200,167,78,.14);color:var(--gold-lt)}
+.mk.gap{background:rgba(217,115,107,.13);color:var(--red)}
+.mk.out{background:rgba(107,191,138,.13);color:#6BBF8A}
+.mk.link{background:rgba(95,208,200,.12);color:var(--accent)}
+.ins h5{font-size:15px;font-weight:600;margin-bottom:4px}
+.ins p{font-size:14px;color:var(--dim);line-height:1.55}
+.ins .ev{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:6px;display:block}
+
+/* ---------- waitlist ---------- */
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start}
+@media(max-width:820px){.wl{grid-template-columns:1fr;gap:36px}}
+.partner{padding:20px;border-radius:11px;border:1px solid rgba(200,167,78,.32);
+  background:linear-gradient(180deg,rgba(200,167,78,.05),transparent);margin:24px 0}
+.partner-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.partner ul{list-style:none;display:grid;gap:7px}
+.partner li{font-size:14px;color:var(--dim);display:flex;gap:9px;line-height:1.5}
+.partner li span{color:var(--gold);flex-shrink:0}
+form{border:1px solid var(--line);border-radius:14px;padding:28px;background:var(--paper-2)}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:7px}
+.field label .opt{color:var(--faint);font-weight:400}
+input,textarea{width:100%;padding:11px 13px;border-radius:8px;background:var(--paper);
+  border:1px solid var(--line);color:var(--text);font-size:14.5px;font-family:var(--sans);transition:.2s}
+input:focus,textarea:focus{outline:none;border-color:var(--accent-deep);
+  box-shadow:0 0 0 3px rgba(95,208,200,.1)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 13px;border-radius:8px;border:1px solid var(--line);
+  font-size:13.5px;color:var(--dim);cursor:pointer;transition:.18s;user-select:none}
+.chip:hover{border-color:var(--line-2);color:var(--text)}
+.chip.active{border-color:var(--accent-deep);color:var(--accent);background:rgba(95,208,200,.07)}
+.submit{width:100%;justify-content:center;margin-top:4px}
+.submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.form-note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:12px}
+.form-err{display:none;font-size:13.5px;color:var(--red);margin-top:12px;text-align:center}
+.form-err.show{display:block}
+.success{display:none;text-align:center;padding:34px 16px}
+.success.show{display:block}
+.success .ck{width:46px;height:46px;border-radius:12px;margin:0 auto 16px;
+  background:linear-gradient(135deg,var(--gold-lt),var(--gold));color:#241B04;
+  display:grid;place-items:center;font-size:20px;box-shadow:0 4px 18px var(--gold-glow)}
+.success h3{font-size:21px;margin-bottom:8px}
+.success p{color:var(--dim);font-size:14.5px}
+
+/* ---------- faq ---------- */
+.faq{max-width:720px}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{width:100%;text-align:left;padding:20px 0;background:none;border:none;
+  color:var(--text);font-size:16px;font-family:var(--serif);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:18px}
+.faq-q:hover{color:var(--accent)}
+.faq-mk{color:var(--faint);font-size:18px;flex-shrink:0;transition:.25s;font-family:var(--sans)}
+.faq-item.open .faq-mk{transform:rotate(45deg);color:var(--accent)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-a p{font-size:14.5px;color:var(--dim);line-height:1.7;padding-bottom:20px}
+
+/* ---------- vision ---------- */
+.vision{padding:100px 0}
+.vision-in{max-width:720px}
+.vision-line{font-family:var(--serif);font-size:clamp(26px,4.4vw,42px);
+  line-height:1.25;letter-spacing:-.015em;color:var(--text)}
+.vision-line .em{font-style:italic;color:var(--gold-lt)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:40px 0 34px}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+.foot p{font-size:13px;color:var(--faint)}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.foot-links a{font-size:13.5px;color:var(--dim);transition:.2s}
+.foot-links a:hover{color:var(--text)}
+
+.reveal{opacity:0;transform:translateY(16px);
+  transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal,.link,.chain-q,.answer,.src{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#top" class="logo"><span class="logo-mark">F</span> Familiar</a>
+    <a href="#waitlist" class="nav-cta">Join the beta</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-badge"><span class="dot"></span> Private beta — founders first, scales with the team</div>
+    <h1>The memory of <span class="em">why</span>.</h1>
+    <p class="lead">You decided something six months ago. The decision survived; the reasoning didn't. Familiar reconstructs it from GitHub, Slack and your own scribbles — what was chosen, what was rejected, and why — and answers with citations.</p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn btn-primary">Join the private beta</a>
+      <a href="#demo" class="btn btn-ghost">See it answer a question</a>
+    </div>
+    <p class="hero-meta">Limited to 20 engineering teams</p>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="rule" id="problem">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">The problem</span>
+      <h2>The decision survives. The reasoning doesn't.</h2>
+      <p class="lead">Made in a meeting, half-noted in a thread, shipped in a PR — and by next quarter nobody can reconstruct why.</p>
+    </div>
+
+    <div class="chain" id="chain">
+      <div class="link" data-l><span class="link-n">01</span><div><div class="link-b">Decided in a meeting</div><div class="link-d">out loud, never written down</div></div></div>
+      <div class="chain-stem"></div>
+      <div class="link" data-l><span class="link-n">02</span><div><div class="link-b">Half-noted in Slack</div><div class="link-d">a thread nobody re-reads</div></div></div>
+      <div class="chain-stem"></div>
+      <div class="link" data-l><span class="link-n">03</span><div><div class="link-b">Shipped in GitHub</div><div class="link-d">a PR with a one-line message</div></div></div>
+      <div class="chain-stem"></div>
+      <div class="link" data-l><span class="link-n">04</span><div><div class="link-b">Debated in an AI chat</div><div class="link-d">then the tab closes</div></div></div>
+      <div class="chain-stem"></div>
+      <div class="link gone" data-l><span class="link-n">05</span><div><div class="link-b">Gone</div><div class="link-d">the reasoning is unrecoverable</div></div></div>
+    </div>
+
+    <div class="chain-q" id="chain-q">Three months later — <i>“wait, why did we choose Postgres?”</i><br><span style="font-size:.7em;color:var(--faint)">And you are the only one who knows. Until you don’t.</span></div>
+    <div class="stat reveal">
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="big">25%</span>
+          <span class="claim">of the workweek goes to searching for information.</span>
+        </div>
+        <div class="stat-item">
+          <span class="big">56%</span>
+          <span class="claim">say the only way to get context is to ask a person.</span>
+        </div>
+        <div class="stat-item">
+          <span class="big">1 in 2</span>
+          <span class="claim">teams unknowingly redo work already done.</span>
+        </div>
+      </div>
+      <span class="src">Atlassian, State of Teams 2025 &middot; 12,000 knowledge workers &middot; 2.4 billion hours a year across the Fortune 500</span>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="rule" id="demo">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">The product</span>
+      <h2>Ask. Get the answer. See the receipts.</h2>
+      <p class="lead">Every answer names the alternatives that lost, and cites where it came from.</p>
+    </div>
+
+    <div class="demo reveal">
+      <div class="demo-bar">
+        <span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span>
+        <span class="demo-name">familiar — decision memory</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-label">Try a question</div>
+        <div class="demo-qs" id="demo-qs">
+          <button class="demo-q" data-i="0">Why did we choose Postgres over Neo4j?</button>
+          <button class="demo-q" data-i="1">Why did we drop the Acme integration?</button>
+          <button class="demo-q" data-i="2">What did we decide about rate limiting?</button>
+        </div>
+        <div class="demo-out" id="demo-out"></div>
+      </div>
+    </div>
+    <p class="demo-foot reveal">Interactive preview with sample data.</p>
+  </div>
+</section>
+
+<!-- DIFFERENTIATOR -->
+<section class="rule" id="different">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Why it's different</span>
+      <h2>Search finds documents. We reconstruct reasoning.</h2>
+      <p class="lead">The rejected alternative is almost never written down — so there's no passage to retrieve. It has to be reconstructed from evidence, then confirmed by a human.</p>
+    </div>
+    <div class="diff reveal">
+      <div class="diff-row">
+        <div class="diff-k">What we store</div>
+        <div class="diff-v">A decision — with the options that were rejected, the reason each lost, who made the call, and what happened after. Not a passage that mentions it.</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">Human confirmed</div>
+        <div class="diff-v">Nothing enters permanent memory without a person approving it. That's what makes the graph trustworthy instead of just large.</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">Private by default</div>
+        <div class="diff-v">Your own memory stays yours. A decision reaches the team only when you promote it — one deliberate click.</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">Vendor neutral</div>
+        <div class="diff-v">Microsoft will win inside GitHub. Atlassian will win inside Confluence. Neither serves a team living across GitHub, Slack and Notion — which is most teams.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI ERA -->
+<section class="rule" id="ai-era">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Why now</span>
+      <h2>AI made code cheap. It made context scarce.</h2>
+      <p class="lead">Every year more of your team's reasoning happens inside a chat window that forgets it. The code ships. The why doesn't.</p>
+    </div>
+    <div class="diff reveal">
+      <div class="diff-row">
+        <div class="diff-k">Nothing survives the session</div>
+        <div class="diff-v">"AI conversations are ephemeral by design &mdash; decisions made early fade as sessions lengthen, and nothing survives the session boundary."<br><span style="font-family:var(--mono);font-size:12px;color:var(--faint)">Thoughtworks / martinfowler.com, 2026</span></div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">More code, less rationale</div>
+        <div class="diff-v">AI-co-authored pull requests average 1.7&times; more issues than human-only ones &mdash; and arrive with no record of what was considered or rejected.<br><span style="font-family:var(--mono);font-size:12px;color:var(--faint)">CodeRabbit, 2025 &middot; 470 real-world PRs</span></div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">Speed without context backfires</div>
+        <div class="diff-v">In a randomised trial, experienced developers were 19% slower with AI tools &mdash; and believed they had been 20% faster.<br><span style="font-family:var(--mono);font-size:12px;color:var(--faint)">METR, 2025 &middot; 16 developers, 246 tasks</span></div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-k">Almost right, but not quite</div>
+        <div class="diff-v">66% of developers say their top AI frustration is code that is almost right; only a third trust its accuracy.<br><span style="font-family:var(--mono);font-size:12px;color:var(--faint)">Stack Overflow Developer Survey 2025 &middot; n=49,009</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TWO INTELLIGENCES -->
+<section class="rule" id="two">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Two memory spaces</span>
+      <h2>Start solo. Scale with the team.</h2>
+    </div>
+    <div class="cols">
+      <div class="col reveal">
+        <h3>Founders first</h3>
+        <p>Free, and it stays free. Capture a half-formed thought at 11pm — typed or spoken. Weeks later, when the PR lands, Familiar links the seed to the decision it became. Ask what you decided this quarter, and why, with sources.</p>
+      </div>
+      <div class="col reveal">
+        <h3>Then the team</h3>
+        <p>Past roughly fifteen people the team layer becomes the product. Promote a decision and it becomes institutional memory — cited back to the PR and thread it came from. New hires stop asking you. Settled debates stay settled.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIGEST -->
+<section class="rule" id="digest">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">It comes to you</span>
+      <h2>The digest doesn't summarise. It notices.</h2>
+      <p class="lead">Anyone can list what you did. Because we store decisions with their alternatives and outcomes, we can show you the patterns underneath them.</p>
+    </div>
+    <div class="reveal">
+      <div class="dtabs">
+        <button class="dtab on" data-d="week">This week</button>
+        <button class="dtab" data-d="month">This month</button>
+        <button class="dtab" data-d="year">2026 Rewind</button>
+      </div>
+      <div class="dcard" id="dcard"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="rule" id="waitlist">
+  <div class="wrap">
+    <div class="wl">
+      <div class="reveal">
+        <span class="eyebrow">Early access</span>
+        <h2>Join the first teams using Familiar.</h2>
+        <p class="lead" style="margin-top:14px">We're onboarding a small group of engineering teams as founding design partners. You'll shape what gets built.</p>
+        <div class="partner">
+          <div class="partner-h">Founding design partner</div>
+          <ul>
+            <li><span>→</span> Limited to 20 engineering teams</li>
+            <li><span>→</span> Direct line to the founders, weekly</li>
+            <li><span>→</span> Free through the beta, then partner pricing</li>
+            <li><span>→</span> Your workflow shapes the roadmap</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <form id="wl-form">
+          <div class="field">
+            <label for="email">Work email</label>
+            <input type="email" id="email" name="email" placeholder="you@company.com" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <div class="chips" data-name="role">
+              <span class="chip" data-val="Founder">Founder</span>
+              <span class="chip" data-val="Engineer">Engineer</span>
+              <span class="chip" data-val="Eng leader">Eng leader</span>
+              <span class="chip" data-val="Other">Other</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="company">Company <span class="opt">(optional)</span></label>
+            <input type="text" id="company" name="company" placeholder="Acme Inc." autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="frustration">Where does your team lose context? <span class="opt">(optional)</span></label>
+            <textarea id="frustration" name="frustration" placeholder="The more specific, the more likely we build for you."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary submit" id="submit-btn">Join the private beta</button>
+          <p class="form-note">No spam. Only email about early access.</p>
+          <p class="form-err" id="form-err"></p>
+        </form>
+        <div class="success" id="success">
+          <div class="ck">✓</div>
+          <h3>You're in.</h3>
+          <p>We'll be in touch as partner slots open — usually within a week.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="rule" id="faq">
+  <div class="wrap">
+    <div class="head reveal"><h2>Questions</h2></div>
+    <div class="faq">
+      <div class="faq-item reveal">
+        <button class="faq-q">What does it connect to? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>GitHub and Slack at launch, plus direct capture — typed notes and voice. Meetings, Gmail and AI-chat history import come after. We'd rather do two sources well than six badly.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Who can see my team's decisions? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>You control every source you connect, and permissions are checked before an answer is generated, not after. Personal memory and team memory stay separate — only what you promote crosses between them. Nothing becomes permanent memory without a person confirming it.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Is this just search over our docs? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>No. Search finds documents; Familiar reconstructs reasoning. It links a decision to the alternatives that were rejected, the constraints that shaped it, who made the call, and what happened afterward — then cites all of it.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">How accurate is the reconstruction? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>It's the hardest part of the product and we're honest about it: extracting a decision and its rejected alternatives from a messy PR thread is an inference problem, not a lookup. That's why a human confirms before anything becomes permanent memory. Design partners see the raw evidence behind every proposed decision.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">What does it cost? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>Free for founding design partners through the beta, then partner pricing at launch. We'll agree pricing with you before anything changes.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Who's building this? <span class="faq-mk">+</span></button>
+        <div class="faq-a"><p>Kevin Jojo and Ishan Chaskar. We met as computer-science classmates in 2021 and have both shipped AI products end to end. Email us directly at kevin@familiar.ai.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section class="rule vision" id="vision">
+  <div class="wrap">
+    <div class="vision-in reveal">
+      <span class="eyebrow">The vision</span>
+      <p class="vision-line">Every AI starts from zero.<br>Familiar is the memory that means it never has to — first what you decided, <span class="em">eventually how you think</span>.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a href="#top" class="logo"><span class="logo-mark">F</span> Familiar</a>
+      <div class="foot-links">
+        <a href="#faq">Privacy</a>
+        <a href="mailto:kevin@familiar.ai">Contact</a>
+      </div>
+      <p>© 2026 Familiar</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== CONFIGURE THESE TWO VALUES ===== */
+const SUPABASE_URL  = 'https://gfscwqsxvfpzcrkhfdyx.supabase.co';
+const SUPABASE_ANON  = 'sb_publishable_3OL8fOK1Zqlmtup4MFQJgg_IlFgrROe';
+/* ====================================== */
+
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>16));
+
+const io=new IntersectionObserver(es=>{es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},
+  {threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* chain */
+const links=document.querySelectorAll('[data-l]'),chainQ=document.getElementById('chain-q');
+let fired=false;
+new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!fired){fired=true;
+  links.forEach((it,i)=>setTimeout(()=>it.classList.add('in'),i*200));
+  setTimeout(()=>chainQ.classList.add('in'),links.length*200+200);}})},{threshold:.25})
+  .observe(document.getElementById('chain'));
+
+/* demo */
+const DEMO=[
+ {a:'Chosen March 2026 for relational and vector needs in one store. <span class="rejected">Neo4j was rejected</span> because graph traversal wasn\'t on the critical path yet, and running two datastores would have doubled ops load for a two-person team. Revisit if traversal depth exceeds three hops.',
+  s:['PR #142','Design doc v3','Arch review — 12 Mar','Priya (decided)']},
+ {a:'Dropped in April after the pilot. Acme\'s API rate limits capped us at 60 req/min, which made the sync feature unusable at their own data volume. <span class="rejected">Building a queue-and-retry workaround was rejected</span> as too much work for one customer. Revisit only if they ship the bulk endpoint they promised.',
+  s:['Acme pilot retro','#integrations thread','Eng sync — 2 Apr']},
+ {a:'Token bucket per API key, 1000 req/min bursting to 2000. <span class="rejected">Sliding window was rejected</span> as too expensive at our write volume. Redis chosen over in-memory so limits survive deploys.',
+  s:['RFC: rate limiting','PR #388','Claude chat — 18 Feb']}
+];
+const out=document.getElementById('demo-out'),qs=document.getElementById('demo-qs');
+let timers=[];
+function ask(i,btn){
+  timers.forEach(clearTimeout);timers=[];
+  qs.querySelectorAll('.demo-q').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  out.innerHTML='<div class="thinking"><span class="sp"></span>Reconstructing from PRs, threads and chats…</div>';
+  timers.push(setTimeout(()=>{
+    const d=DEMO[i];
+    out.innerHTML='<div class="answer" id="ans"><p>'+d.a+'</p></div>'+
+      '<div class="src-label">Sources</div><div class="srcs" id="srcs">'+
+      d.s.map(x=>'<span class="src"><span class="sd"></span>'+x+'</span>').join('')+'</div>';
+    timers.push(setTimeout(()=>document.getElementById('ans').classList.add('in'),40));
+    document.querySelectorAll('#srcs .src').forEach((c,k)=>
+      timers.push(setTimeout(()=>c.classList.add('in'),240+k*100)));
+  },850));
+}
+qs.addEventListener('click',e=>{const b=e.target.closest('.demo-q');if(b)ask(+b.dataset.i,b)});
+new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  const f=qs.querySelector('.demo-q');if(f&&!out.innerHTML.trim())ask(0,f);}})},{threshold:.35})
+  .observe(document.getElementById('demo'));
+
+/* chips */
+document.querySelectorAll('.chips').forEach(g=>{
+  g.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+    g.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    ch.classList.add('active')}))});
+
+/* faq */
+document.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>{
+  const it=q.parentElement,a=it.querySelector('.faq-a'),open=it.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(o=>{
+    o.classList.remove('open');o.querySelector('.faq-a').style.maxHeight=null});
+  if(!open){it.classList.add('open');a.style.maxHeight=a.scrollHeight+'px'}}));
+
+/* ---- digest ---- */
+const DIG={
+ week:{h:'Week of 20 July',m:'6 decisions · 14 scribbles · 3 still open',i:[
+  ['loop','\u21bb','You have revisited hosting three times','Vercel came up on 8 July, 15 July and again Tuesday. Still no decision, and the renewal is in 11 days.','Scribbles · 8 Jul, 15 Jul, 22 Jul'],
+  ['link','\u2933','A scribble from three weeks ago became a decision','"Moving off Vercel, costs are getting silly" — 11pm, 2 July. Tuesday it became PR #388.','Scribble 2 Jul → PR #388'],
+  ['gap','!','You said you would decide before the renewal','That was 8 July. The renewal is now 11 days out and the thread is still open.','#infra thread · 8 Jul'],
+  ['out','\u2713','Rate limiting shipped as decided','Token bucket, 1000/min. Sliding window stayed rejected. No incidents since.','PR #388']]},
+ month:{h:'July 2026',m:'23 decisions · 61 scribbles · 83% confirmed',i:[
+  ['loop','\u21bb','Two decisions keep reopening','Hosting and the second design hire have both been revisited three times or more.','Decision Graph'],
+  ['gap','!','The gap between saying and doing is widening','Four decisions you committed to in June have no action attached six weeks later.','4 decisions · Jun'],
+  ['out','\u2713','Usage-based pricing is holding','Decided in April after the Acme churn call. Retention up since.','Pricing memo · Apr'],
+  ['link','\u2933','Your infra thinking is converging','Nine scribbles this month touch operational load. It is becoming the real constraint, not cost.','9 scribbles · Jul']]},
+ year:{h:'2026 Rewind',m:'142 decisions · 418 scribbles · 38 rejected alternatives',i:[
+  ['loop','\u21bb','The question you returned to most','"Build it or buy it?" surfaced in 11 separate decisions this year. You chose build 8 times.','11 decisions'],
+  ['out','\u2713','The decision that paid off most','Postgres over Neo4j, March. p95 latency down 40% by June, and you never ran a second datastore.','PR #142 → Jun outcome'],
+  ['gap','!','The one you keep deferring','Hosting. First raised in February. Still open in July.','5 months open'],
+  ['link','\u2933','How your reasoning changed','Early in the year you optimised for cost. Since June you optimise for operational load.','Across 61 decisions']]}
+};
+function renderDig(k){
+  const d=DIG[k];
+  document.getElementById('dcard').innerHTML =
+    '<div class="dtop"><h3>'+d.h+'</h3><p>'+d.m+'</p></div><div class="dins">'+
+    d.i.map(x=>'<div class="ins"><span class="mk '+x[0]+'">'+x[1]+'</span><div><h5>'+x[2]+
+      '</h5><p>'+x[3]+'</p><span class="ev">'+x[4]+'</span></div></div>').join('')+'</div>';
+}
+document.querySelectorAll('.dtab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.dtab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); renderDig(b.dataset.d);
+}));
+renderDig('week');
+
+/* ---- FORM: real submit to Supabase ---- */
+const form=document.getElementById('wl-form');
+const errEl=document.getElementById('form-err');
+const btn=document.getElementById('submit-btn');
+
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  errEl.classList.remove('show');
+  const email=document.getElementById('email').value.trim();
+  if(!email){document.getElementById('email').focus();return}
+
+  const payload={
+    email,
+    role:document.querySelector('[data-name="role"] .chip.active')?.dataset.val||null,
+    company:document.getElementById('company').value.trim()||null,
+    frustration:document.getElementById('frustration').value.trim()||null,
+    referrer:document.referrer||null,
+    created_at:new Date().toISOString()
+  };
+
+  btn.disabled=true;btn.textContent='Joining…';
+
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/waitlist',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'apikey':SUPABASE_ANON,
+        'Authorization':'Bearer '+SUPABASE_ANON,
+        'Prefer':'return=minimal'
+      },
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const t=await res.text();
+      if(res.status===409||t.includes('duplicate')){
+        form.style.display='none';
+        document.getElementById('success').classList.add('show');
+        return;
+      }
+      throw new Error(t||('HTTP '+res.status));
+    }
+    form.style.display='none';
+    document.getElementById('success').classList.add('show');
+  }catch(err){
+    console.error('Waitlist error:',err,payload);
+    errEl.textContent='Something went wrong. Email kevin@familiar.ai and we\'ll add you manually.';
+    errEl.classList.add('show');
+    btn.disabled=false;btn.textContent='Join the private beta';
+  }
+});
+</script>
+</body>
+</html>
